@@ -1,0 +1,517 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Hidalgo</title>
+<meta name="description" content="Hidalgo: tu registro de lecturas del canon de la literatura en español.">
+<meta name="theme-color" content="#F6F1E7" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#1B1714" media="(prefers-color-scheme: dark)">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Inter:wght@400;500;600&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#F6F1E7,#1B1714);--ink:light-dark(#2A2420,#EFE6D8);--mut:light-dark(#6B5F55,#B3A594);--line:light-dark(#E3D9C8,#3A322C);--bd:light-dark(#D8CDBB,#4A4038);--fld:light-dark(#FBF8F2,#231E1A);--acc:#8C2F39;--acct:light-dark(#8C2F39,#E08A93);--soft:light-dark(#E9D7B0,#4A3A1E);--softt:light-dark(#5A3F12,#F0D9A8)}
+:root[data-mode=light]{color-scheme:light}:root[data-mode=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+.serif{font-family:'Cormorant Garamond',Georgia,serif}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--acct);outline-offset:2px}
+.wrap{max-width:560px;margin:0 auto;padding:0 20px}
+.lbl{margin:0;font-size:13px;font-weight:600;color:var(--mut)}
+.hidden{display:none!important}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.tools{position:absolute;top:calc(10px + env(safe-area-inset-top));right:12px;z-index:5;display:flex;gap:8px}
+.ic{width:44px;height:44px;border-radius:22px;border:1px solid var(--bd);background:var(--fld);color:var(--ink);display:flex;align-items:center;justify-content:center;padding:0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="tools">
+  <button id="setBtn" class="ic" aria-label="Copias de seguridad y ajustes"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
+  <button id="mode" class="ic" aria-label="Cambiar a modo oscuro"></button>
+</div>
+
+<style>
+header{padding:calc(36px + env(safe-area-inset-top)) 0 12px;display:flex;flex-direction:column;gap:14px}
+.kick{margin:0;font-size:13px;color:var(--mut)}
+h1{margin:0;font-size:48px;font-weight:600;line-height:1}
+.search{display:flex;align-items:center;gap:10px;height:48px;padding:0 14px;border:1px solid var(--bd);border-radius:10px;background:var(--fld)}
+.search input{flex:1;border:0;background:transparent;font-size:16px;outline:none}
+.filters{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.pill{height:40px;padding:0 14px;border-radius:20px;border:1px solid var(--bd);background:transparent;font-size:14px}
+.pill[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink);font-weight:500}
+.era{height:40px;padding:0 10px;border-radius:20px;border:1px solid var(--bd);background:transparent;font-size:14px}
+.banner{margin:0;padding:10px 14px;border-radius:10px;background:var(--soft);color:var(--softt);font-size:14px}
+.remind{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:8px 0 8px 14px;border-left:3px solid var(--acc);font-size:14px;color:var(--mut)}
+.remind span{flex:1 1 180px}
+.lnk{height:40px;padding:0 10px;border:0;background:transparent;color:var(--acct);font-size:14px;font-weight:600}
+.lnk.q{color:var(--mut);font-weight:500}
+#list{list-style:none;margin:0;padding:0 0 calc(110px + env(safe-area-inset-bottom))}
+.row{width:100%;display:flex;align-items:center;gap:14px;padding:14px 0;border:0;border-bottom:1px solid var(--line);background:transparent;text-align:left}
+.rk{width:36px;flex:none;text-align:right;font-family:'Cormorant Garamond',Georgia,serif;font-size:28px;font-weight:600;color:var(--acct)}
+.tt{flex:1;display:flex;flex-direction:column;gap:2px}
+.ti{font-family:'Cormorant Garamond',Georgia,serif;font-size:22px;font-weight:600;line-height:1.15}
+.au{font-size:14px;color:var(--mut)}
+.chip{flex:none;padding:4px 10px;border-radius:12px;font-size:13px;font-weight:500;color:var(--mut);white-space:nowrap}
+.chip.read{background:var(--acc);color:#fff}
+.chip.now{background:var(--soft);color:var(--softt)}
+.empty{padding:40px 0;text-align:center;color:var(--mut)}
+.bar{position:fixed;left:0;right:0;bottom:0;background:var(--bg);border-top:1px solid var(--line);padding:12px 0 calc(12px + env(safe-area-inset-bottom))}
+.btn{width:100%;height:50px;border:0;border-radius:12px;background:var(--acc);color:#fff;font-size:16px;font-weight:600}
+.btn.dark{background:var(--ink);color:var(--bg)}
+.btn.line{background:transparent;color:var(--ink);border:1px solid var(--bd)}
+.btn:disabled{opacity:.6}
+</style>
+<main id="vlist">
+  <div class="wrap">
+    <header>
+      <p class="kick">Canon de la literatura en español</p>
+      <h1 class="serif">Hidalgo</h1>
+      <div id="remind" class="remind hidden" role="status">
+        <span id="remindTxt"></span>
+        <button id="remindDo" class="lnk">Hacer copia</button>
+        <button id="remindNo" class="lnk q">Ahora no</button>
+      </div>
+      <label class="search">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+        <span class="sr">Buscar</span>
+        <input id="q" type="search" placeholder="Buscar título o autor" autocomplete="off">
+      </label>
+      <div class="filters" id="tabs">
+        <button class="pill" data-f="todos" aria-pressed="true">Todos</button>
+        <button class="pill" data-f="pendiente" aria-pressed="false">Pendientes</button>
+        <button class="pill" data-f="leyendo" aria-pressed="false">Leyendo</button>
+        <button class="pill" data-f="leido" aria-pressed="false">Leídos</button>
+        <label class="sr" for="era">Época</label>
+        <select id="era" class="era"><option value="">Todas las épocas</option></select>
+      </div>
+      <p id="banner" class="banner hidden" role="status"></p>
+    </header>
+    <ul id="list"></ul>
+  </div>
+  <div class="bar"><div class="wrap"><button id="addBtn" class="btn">Añadir libro</button></div></div>
+</main>
+
+<style>
+.top{padding:calc(10px + env(safe-area-inset-top)) 0 0}
+.back{display:inline-flex;align-items:center;gap:6px;height:44px;padding:0;border:0;background:transparent;color:var(--acct);font-size:16px;font-weight:500}
+.head{display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center;padding:8px 0 4px}
+.head h2{margin:0;font-size:44px;font-weight:600;line-height:1.02}
+.head .by{margin:0;font-style:italic;font-size:20px;color:var(--mut)}
+.orn{display:flex;align-items:center;gap:10px;margin-top:6px}
+.orn i{width:48px;height:1px;background:var(--bd)}
+.orn b{width:6px;height:6px;transform:rotate(45deg);background:var(--acc)}
+.sec{display:flex;flex-direction:column;gap:8px;margin-top:22px}
+.seg{display:flex;border:1px solid var(--bd);border-radius:10px;overflow:hidden}
+.seg button{flex:1;height:46px;border:0;background:transparent;font-size:15px}
+.seg button+button{border-left:1px solid var(--bd)}
+.seg button[aria-pressed=true]{background:var(--acc);color:#fff;font-weight:600}
+.fld{height:46px;padding:0 12px;border:1px solid var(--bd);border-radius:10px;background:var(--fld);font-size:16px}
+.scores{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+.scores button{height:46px;border-radius:10px;border:1px solid var(--bd);background:transparent;font-family:'Cormorant Garamond',Georgia,serif;font-size:23px;font-weight:600}
+.scores button[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#fff}
+textarea{width:100%;min-height:220px;resize:vertical;padding:14px 16px;border:1px solid var(--bd);border-radius:10px;background:var(--fld);font-family:'Cormorant Garamond',Georgia,serif;font-size:20px;line-height:1.45}
+.actions{display:flex;flex-direction:column;gap:10px;margin:24px 0 calc(48px + env(safe-area-inset-bottom))}
+.msg{min-height:22px;margin:0;text-align:center;font-size:14px;color:var(--mut)}
+.del{height:44px;border:0;background:transparent;color:var(--acct);font-size:15px;text-decoration:underline}
+</style>
+<main id="vdetail" class="hidden">
+  <div class="wrap">
+    <div class="top"><button class="back" data-back><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>Volver</button></div>
+    <div class="head">
+      <p id="dmeta" class="kick"></p>
+      <h2 id="dtitle" class="serif"></h2>
+      <p id="dby" class="by serif"></p>
+      <div class="orn" aria-hidden="true"><i></i><b></b><i></i></div>
+    </div>
+    <div class="sec">
+      <p class="lbl">Estado</p>
+      <div class="seg" id="seg">
+        <button data-s="pendiente" aria-pressed="false">Pendiente</button>
+        <button data-s="leyendo" aria-pressed="false">Leyendo</button>
+        <button data-s="leido" aria-pressed="false">Leído</button>
+      </div>
+      <label id="finWrap" class="sec" style="margin-top:6px"><span class="lbl">Terminado el</span><input id="fin" type="date" class="fld"></label>
+    </div>
+    <div class="sec">
+      <p class="lbl">Mi nota <span style="font-weight:400">(pulsa otra vez para quitarla)</span></p>
+      <div class="scores" id="scores"></div>
+    </div>
+    <label class="sec">
+      <span class="lbl">Impresiones</span>
+      <textarea id="notes" placeholder="Escribe aquí lo que te ha parecido el libro…"></textarea>
+    </label>
+    <div class="actions">
+      <button id="save" class="btn dark">Guardar</button>
+      <p id="msg" class="msg" role="status"></p>
+      <button id="del" class="del hidden">Quitar este libro de mi lista</button>
+    </div>
+  </div>
+</main>
+
+<main id="vadd" class="hidden">
+  <div class="wrap">
+    <div class="top"><button class="back" data-back><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>Volver</button></div>
+    <div class="head"><h2 class="serif">Añadir libro</h2><p class="by serif">Para lecturas fuera del canon</p></div>
+    <form id="addForm">
+      <label class="sec"><span class="lbl">Título</span><input id="nt" class="fld" required maxlength="200"></label>
+      <label class="sec"><span class="lbl">Autor</span><input id="na" class="fld" maxlength="200"></label>
+      <div class="actions"><button class="btn" type="submit">Añadir a mi lista</button><p id="amsg" class="msg" role="status"></p></div>
+    </form>
+  </div>
+</main>
+
+<style>
+.card{display:flex;flex-direction:column;gap:10px;margin-top:22px;padding:18px;border:1px solid var(--bd);border-radius:14px;background:var(--fld)}
+.card h3{margin:0;font-size:24px;font-weight:600}
+.card p{margin:0;font-size:15px;color:var(--mut)}
+.choice{display:flex;flex-direction:column;gap:10px;padding:14px;border-radius:10px;background:var(--soft);color:var(--softt)}
+.choice p{color:var(--softt)}
+</style>
+<main id="vset" class="hidden">
+  <div class="wrap">
+    <div class="top"><button class="back" data-back><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>Volver</button></div>
+    <div class="head"><h2 class="serif">Copias y datos</h2><div class="orn" aria-hidden="true"><i></i><b></b><i></i></div></div>
+
+    <section class="card">
+      <h3 class="serif">Copia de seguridad</h3>
+      <p id="lastTxt"></p>
+      <button id="expBtn" class="btn">Exportar copia</button>
+      <p>Guárdala en Google Drive, en una carpeta como «Copias Hidalgo». Así podrás recuperarla en otro móvil.</p>
+    </section>
+
+    <section class="card">
+      <h3 class="serif">Importar copia</h3>
+      <p>Para recuperar tus datos o pasarlos a un móvil nuevo.</p>
+      <label class="btn line" style="display:flex;align-items:center;justify-content:center">Elegir archivo de copia<input id="impFile" type="file" accept=".json,application/json" class="sr"></label>
+      <div id="impChoice" class="choice hidden">
+        <p id="impTxt"></p>
+        <button id="impMerge" class="btn">Combinar con lo que tengo</button>
+        <button id="impReplace" class="btn dark">Reemplazar todo</button>
+        <button id="impCancel" class="lnk">Cancelar</button>
+      </div>
+      <p id="impMsg" class="msg" role="status"></p>
+    </section>
+
+    <section class="card">
+      <h3 class="serif">Exportar a CSV</h3>
+      <p>Una tabla con todos los libros, tus notas e impresiones, para abrirla en Excel, Google Sheets o Python.</p>
+      <button id="csvBtn" class="btn line">Exportar CSV</button>
+    </section>
+    <p id="setMsg" class="msg" role="status" style="margin:16px 0 calc(40px + env(safe-area-inset-bottom))"></p>
+  </div>
+</main>
+
+<script>
+{
+const RAW=`Don Quijote de la Mancha|Miguel de Cervantes|1605–1615|O
+Cien años de soledad|Gabriel García Márquez|1967|A
+La Celestina|Fernando de Rojas|1499|M
+Cantar de mio Cid|Anónimo|c. 1200|M
+Ficciones|Jorge Luis Borges|1944|A
+Pedro Páramo|Juan Rulfo|1955|A
+Lazarillo de Tormes|Anónimo|1554|O
+La vida es sueño|Pedro Calderón de la Barca|1635|O
+Fortunata y Jacinta|Benito Pérez Galdós|1887|N
+Rayuela|Julio Cortázar|1963|A
+Poesía|Garcilaso de la Vega|1543|O
+Coplas por la muerte de su padre|Jorge Manrique|c. 1477|M
+Libro de buen amor|Arcipreste de Hita|1330–1343|M
+Veinte poemas de amor y una canción desesperada|Pablo Neruda|1924|A
+Azul… / Prosas profanas|Rubén Darío|1888–1896|N
+Romancero gitano|Federico García Lorca|1928|E
+Trilce|César Vallejo|1922|A
+La Regenta|Leopoldo Alas «Clarín»|1884–1885|N
+Conversación en La Catedral|Mario Vargas Llosa|1969|A
+El Buscón|Francisco de Quevedo|1626|O
+Soledades|Luis de Góngora|1613|O
+Poesía|Francisco de Quevedo|1648|O
+Fuenteovejuna|Lope de Vega|1619|O
+Cántico espiritual|San Juan de la Cruz|1578–1584|O
+El Aleph|Jorge Luis Borges|1949|A
+Los detectives salvajes|Roberto Bolaño|1998|A
+2666|Roberto Bolaño|2004|X
+La ciudad y los perros|Mario Vargas Llosa|1963|A
+El laberinto de la soledad|Octavio Paz|1950|A
+Luces de bohemia|Ramón del Valle-Inclán|1920|E
+Niebla|Miguel de Unamuno|1914|E
+Campos de Castilla|Antonio Machado|1912|E
+Rimas y leyendas|Gustavo Adolfo Bécquer|1871|N
+Martín Fierro|José Hernández|1872–1879|N
+Facundo|Domingo F. Sarmiento|1845|N
+El burlador de Sevilla|Tirso de Molina|1630|O
+Novelas ejemplares|Miguel de Cervantes|1613|O
+Primero sueño y poesía|Sor Juana Inés de la Cruz|1692|O
+El reino de este mundo|Alejo Carpentier|1949|A
+La muerte de Artemio Cruz|Carlos Fuentes|1962|A
+La familia de Pascual Duarte|Camilo José Cela|1942|E
+La colmena|Camilo José Cela|1951|E
+Platero y yo|Juan Ramón Jiménez|1914|E
+La casa de Bernarda Alba|Federico García Lorca|1936|E
+El conde Lucanor|Don Juan Manuel|1335|M
+Guzmán de Alfarache|Mateo Alemán|1599–1604|O
+El señor presidente|Miguel Ángel Asturias|1946|A
+Paradiso|José Lezama Lima|1966|A
+El llano en llamas|Juan Rulfo|1953|A
+Bestiario|Julio Cortázar|1951|A
+Canto general|Pablo Neruda|1950|A
+Piedra de sol|Octavio Paz|1957|A
+Tres tristes tigres|Guillermo Cabrera Infante|1967|A
+El amor en los tiempos del cólera|Gabriel García Márquez|1985|A
+La fiesta del Chivo|Mario Vargas Llosa|2000|X
+Tiempo de silencio|Luis Martín-Santos|1962|E
+Nada|Carmen Laforet|1945|E
+Cinco horas con Mario|Miguel Delibes|1966|E
+La invención de Morel|Adolfo Bioy Casares|1940|A
+El túnel|Ernesto Sábato|1948|A
+Los ríos profundos|José María Arguedas|1958|A
+El astillero|Juan Carlos Onetti|1961|A
+Don Juan Tenorio|José Zorrilla|1844|N
+Historia verdadera de la conquista de la Nueva España|Bernal Díaz del Castillo|1632|O
+Comentarios reales|Inca Garcilaso de la Vega|1609|O
+La Araucana|Alonso de Ercilla|1569–1589|O
+El criticón|Baltasar Gracián|1651–1657|O
+Poesía|Fray Luis de León|1631|O
+Libro de la vida|Santa Teresa de Jesús|1588|O
+El árbol de la ciencia|Pío Baroja|1911|E
+Versos sencillos|José Martí|1891|N
+Desolación|Gabriela Mistral|1922|A
+Los heraldos negros|César Vallejo|1918|A
+La realidad y el deseo|Luis Cernuda|1936|E
+Los santos inocentes|Miguel Delibes|1981|E
+El Jarama|Rafael Sánchez Ferlosio|1955|E
+La rebelión de las masas|José Ortega y Gasset|1930|E
+Señas de identidad|Juan Goytisolo|1966|E
+El obsceno pájaro de la noche|José Donoso|1970|A
+El beso de la mujer araña|Manuel Puig|1976|A
+Los recuerdos del porvenir|Elena Garro|1963|A
+Corazón tan blanco|Javier Marías|1992|E
+La casa de los espíritus|Isabel Allende|1982|A
+Los pazos de Ulloa|Emilia Pardo Bazán|1886|N
+Artículos|Mariano José de Larra|1828–1837|N
+El sí de las niñas|Leandro Fernández de Moratín|1806|N
+María|Jorge Isaacs|1867|N
+Doña Bárbara|Rómulo Gallegos|1929|A
+La vorágine|José Eustasio Rivera|1924|A
+Cuentos de amor de locura y de muerte|Horacio Quiroga|1917|A
+Réquiem por un campesino español|Ramón J. Sender|1953|E
+La forja de un rebelde|Arturo Barea|1941–1944|E
+El matadero|Esteban Echeverría|c. 1840|N
+Noticias del imperio|Fernando del Paso|1987|A
+La verdad sobre el caso Savolta|Eduardo Mendoza|1975|E
+Soldados de Salamina|Javier Cercas|2001|X
+El cuarto de atrás|Carmen Martín Gaite|1978|E
+Milagros de Nuestra Señora|Gonzalo de Berceo|s. XIII|M
+Cartas marruecas|José Cadalso|1789|N
+Pepita Jiménez|Juan Valera|1874|N
+En las orillas del Sar|Rosalía de Castro|1884|N
+Tradiciones peruanas|Ricardo Palma|1872–1910|N
+Trafalgar (Episodios nacionales)|Benito Pérez Galdós|1873|N
+Balún Canán|Rosario Castellanos|1957|A
+Tu rostro mañana|Javier Marías|2002–2007|X
+El jinete polaco|Antonio Muñoz Molina|1991|E
+Bartleby y compañía|Enrique Vila-Matas|2000|X
+Crematorio|Rafael Chirbes|2007|X
+El hombre que amaba a los perros|Leonardo Padura|2009|X
+Santa Evita|Tomás Eloy Martínez|1995|A
+El infinito en un junco|Irene Vallejo|2019|X`;
+const ERAS={M:'Edad Media',O:'Siglos de Oro',N:'Siglos XVIII y XIX',E:'Siglo XX · España',A:'Siglo XX · América',X:'Siglo XXI'};
+const BOOKS=RAW.trim().split('\n').map((l,i)=>{const[t,a,y,e]=l.split('|');return{id:'b'+(i+1),r:i+1,t,a,y,e:ERAS[e]}});
+const ST={pendiente:'Pendiente',leyendo:'Leyendo',leido:'Leído'};
+const KEY='hidalgo-v1',DAY=86400000;
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const norm=s=>String(s).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+const pad=n=>String(n).padStart(2,'0');
+const ymd=(d=new Date())=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const fmt=ts=>new Date(ts).toLocaleDateString('es-ES',{day:'numeric',month:'long',year:'numeric'});
+
+/* ---------- datos ---------- */
+let S={v:1,books:{},custom:[],lastBackup:null,snooze:0};
+try{const raw=localStorage.getItem(KEY);if(raw)S=Object.assign(S,JSON.parse(raw))}catch(err){}
+function persist(){
+  try{localStorage.setItem(KEY,JSON.stringify(S));return true}
+  catch(err){banner('No se ha podido guardar en este móvil. Haz una copia de seguridad cuanto antes.');return false}
+}
+navigator.storage?.persist?.().catch(()=>{});
+const hasData=()=>Object.keys(S.books).length>0||S.custom.length>0;
+const all=()=>BOOKS.concat(S.custom.map(c=>({id:c.id,r:null,t:c.t,a:c.a,y:'',e:'',custom:true})));
+const stOf=id=>S.books[id]?.status||'pendiente';
+
+/* ---------- vistas ---------- */
+let view='list',cur=null,draft=null,filter='todos',era='',q='',delArm=false,pending=null;
+function chip(id){
+  const s=stOf(id),d=S.books[id];
+  if(s==='leido')return '<span class="chip read">'+(d?.score?esc(d.score)+' / 10':'Leído')+'</span>';
+  if(s==='leyendo')return '<span class="chip now">Leyendo</span>';
+  return '<span class="chip">Pendiente</span>';
+}
+function renderList(){
+  const nq=norm(q.trim());
+  const rows=all().filter(b=>(filter==='todos'||stOf(b.id)===filter)&&(!era||b.e===era)&&(!nq||norm(b.t+' '+b.a).includes(nq)));
+  $('#list').innerHTML=rows.length?rows.map(b=>'<li><button class="row" data-id="'+esc(b.id)+'"><span class="rk">'+(b.r??'+')+'</span><span class="tt"><span class="ti">'+esc(b.t)+'</span><span class="au">'+esc(b.a)+'</span></span>'+chip(b.id)+'</button></li>').join(''):'<li class="empty">No hay libros con estos filtros.</li>';
+  document.querySelectorAll('#tabs .pill').forEach(p=>p.setAttribute('aria-pressed',p.dataset.f===filter));
+  renderRemind();
+}
+function renderRemind(){
+  const now=Date.now(),old=!S.lastBackup||now-S.lastBackup>30*DAY;
+  const on=hasData()&&old&&now>(S.snooze||0);
+  $('#remind').classList.toggle('hidden',!on);
+  if(on)$('#remindTxt').textContent=S.lastBackup?'Tu última copia fue hace '+Math.floor((now-S.lastBackup)/DAY)+' días.':'Aún no has hecho ninguna copia de seguridad.';
+}
+function renderDetail(){
+  const b=cur;
+  $('#dmeta').textContent=(b.custom?'Añadido por ti':'Nº '+b.r+' del canon')+(b.e?' · '+b.e:'');
+  $('#dtitle').textContent=b.t;
+  $('#dby').textContent=b.a+(b.y?' · '+b.y:'');
+  document.querySelectorAll('#seg button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.s===draft.status));
+  $('#finWrap').classList.toggle('hidden',draft.status!=='leido');
+  $('#fin').value=draft.finished||'';
+  document.querySelectorAll('#scores button').forEach(x=>x.setAttribute('aria-pressed',+x.dataset.v===draft.score));
+  $('#notes').value=draft.notes;
+  $('#del').classList.toggle('hidden',!b.custom);
+  $('#del').textContent='Quitar este libro de mi lista';delArm=false;
+}
+function renderSet(){
+  $('#lastTxt').textContent=S.lastBackup?'Última copia: '+fmt(S.lastBackup)+'.':'Aún no has hecho ninguna copia.';
+  $('#impChoice').classList.add('hidden');$('#impMsg').textContent='';pending=null;
+}
+function show(v){
+  if(v)view=v;
+  for(const k of ['list','detail','add','set'])$('#v'+k).classList.toggle('hidden',view!==k);
+  if(view==='list')renderList();
+  if(view==='detail')renderDetail();
+  if(view==='set')renderSet();
+  window.scrollTo(0,0);
+}
+function openBook(id){
+  cur=all().find(b=>b.id===id);if(!cur)return;
+  const d=S.books[id]||{};
+  draft={status:d.status||'pendiente',score:d.score??null,notes:d.notes||'',finished:d.finished||''};
+  $('#msg').textContent='';show('detail');
+}
+function banner(t){$('#banner').textContent=t;$('#banner').classList.toggle('hidden',!t)}
+
+$('#era').innerHTML+=Object.values(ERAS).map(e=>'<option>'+esc(e)+'</option>').join('');
+$('#scores').innerHTML=[1,2,3,4,5,6,7,8,9,10].map(v=>'<button data-v="'+v+'" aria-pressed="false" aria-label="Nota '+v+'">'+v+'</button>').join('');
+
+$('#list').addEventListener('click',e=>{const r=e.target.closest('.row');if(r)openBook(r.dataset.id)});
+$('#tabs').addEventListener('click',e=>{const p=e.target.closest('.pill');if(p){filter=p.dataset.f;renderList()}});
+$('#era').addEventListener('change',e=>{era=e.target.value;renderList()});
+$('#q').addEventListener('input',e=>{q=e.target.value;renderList()});
+document.querySelectorAll('[data-back]').forEach(b=>b.addEventListener('click',()=>show('list')));
+$('#setBtn').addEventListener('click',()=>show('set'));
+$('#seg').addEventListener('click',e=>{const x=e.target.closest('button');if(!x)return;draft.status=x.dataset.s;if(draft.status==='leido'&&!draft.finished)draft.finished=ymd();renderDetail();$('#msg').textContent=''});
+$('#scores').addEventListener('click',e=>{const x=e.target.closest('button');if(!x)return;const v=+x.dataset.v;draft.score=draft.score===v?null:v;document.querySelectorAll('#scores button').forEach(y=>y.setAttribute('aria-pressed',+y.dataset.v===draft.score));$('#msg').textContent=''});
+$('#fin').addEventListener('input',e=>{draft.finished=e.target.value});
+$('#notes').addEventListener('input',e=>{draft.notes=e.target.value;$('#msg').textContent=''});
+$('#addBtn').addEventListener('click',()=>{$('#nt').value='';$('#na').value='';$('#amsg').textContent='';show('add')});
+
+$('#save').addEventListener('click',()=>{
+  S.books[cur.id]={status:draft.status,score:draft.score,notes:draft.notes,finished:draft.status==='leido'?draft.finished:'',updated:Date.now()};
+  $('#msg').textContent=persist()?'Guardado':'No se ha podido guardar';
+});
+$('#del').addEventListener('click',()=>{
+  if(!delArm){delArm=true;$('#del').textContent='Pulsa otra vez para quitarlo definitivamente';return}
+  S.custom=S.custom.filter(c=>c.id!==cur.id);delete S.books[cur.id];persist();show('list');
+});
+$('#addForm').addEventListener('submit',e=>{
+  e.preventDefault();
+  const t=$('#nt').value.trim(),a=$('#na').value.trim();if(!t)return;
+  const id='c'+Date.now();
+  S.custom.push({id,t,a,added:Date.now()});
+  if(persist()){filter='todos';show('list');window.scrollTo(0,document.body.scrollHeight)}
+  else $('#amsg').textContent='No se ha podido guardar';
+});
+
+/* ---------- copias ---------- */
+async function shareOrDownload(name,text,type){
+  const file=new File([text],name,{type});
+  if(navigator.canShare?.({files:[file]})){
+    try{await navigator.share({files:[file],title:name});return true}
+    catch(err){if(err.name==='AbortError')return false}
+  }
+  const url=URL.createObjectURL(file),a=document.createElement('a');
+  a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),4000);
+  return true;
+}
+async function exportBackup(){
+  const data={app:'Hidalgo',version:1,exportedAt:new Date().toISOString(),books:S.books,custom:S.custom};
+  const ok=await shareOrDownload('hidalgo-copia-'+ymd()+'.json',JSON.stringify(data,null,1),'application/json');
+  if(ok){S.lastBackup=Date.now();persist();$('#setMsg').textContent='Copia exportada';if(view==='set')$('#lastTxt').textContent='Última copia: '+fmt(S.lastBackup)+'.';renderRemind()}
+}
+$('#expBtn').addEventListener('click',exportBackup);
+$('#remindDo').addEventListener('click',exportBackup);
+$('#remindNo').addEventListener('click',()=>{S.snooze=Date.now()+7*DAY;persist();renderRemind()});
+
+function clean(d){
+  const books={},custom=[];
+  if(d&&typeof d.books==='object')for(const[id,v]of Object.entries(d.books)){
+    if(!/^[bc]\d+$/.test(id)||!v||typeof v!=='object')continue;
+    const sc=Number.isInteger(v.score)&&v.score>=1&&v.score<=10?v.score:null;
+    books[id]={status:ST[v.status]?v.status:'pendiente',score:sc,notes:String(v.notes||'').slice(0,50000),finished:/^\d{4}-\d{2}-\d{2}$/.test(v.finished)?v.finished:'',updated:Number(v.updated)||0};
+  }
+  if(Array.isArray(d?.custom))for(const c of d.custom){
+    if(c&&/^c\d+$/.test(c.id)&&c.t)custom.push({id:c.id,t:String(c.t).slice(0,200),a:String(c.a||'').slice(0,200),added:Number(c.added)||0});
+  }
+  return{books,custom};
+}
+$('#impFile').addEventListener('change',async e=>{
+  const f=e.target.files[0];e.target.value='';if(!f)return;
+  $('#impMsg').textContent='';
+  try{
+    const d=JSON.parse(await f.text());
+    if(d.app!=='Hidalgo')throw new Error('x');
+    pending=clean(d);
+    const n=Object.values(pending.books).filter(b=>b.status!=='pendiente'||b.score||b.notes).length;
+    $('#impTxt').textContent='Copia del '+(d.exportedAt?fmt(d.exportedAt):'(sin fecha)')+' con '+n+' libros con datos'+(pending.custom.length?' y '+pending.custom.length+' añadidos por ti':'')+'. ¿Qué quieres hacer?';
+    $('#impChoice').classList.remove('hidden');
+  }catch(err){pending=null;$('#impMsg').textContent='Ese archivo no es una copia de Hidalgo.'}
+});
+$('#impCancel').addEventListener('click',()=>{pending=null;$('#impChoice').classList.add('hidden')});
+$('#impReplace').addEventListener('click',()=>{
+  if(!pending)return;S.books=pending.books;S.custom=pending.custom;
+  persist();renderSet();$('#impMsg').textContent='Datos reemplazados por los de la copia.';
+});
+$('#impMerge').addEventListener('click',()=>{
+  if(!pending)return;
+  for(const[id,v]of Object.entries(pending.books)){if(!S.books[id]||(v.updated||0)>(S.books[id].updated||0))S.books[id]=v}
+  for(const c of pending.custom){if(!S.custom.some(x=>x.id===c.id))S.custom.push(c)}
+  S.custom.sort((x,y)=>x.added-y.added);
+  persist();renderSet();$('#impMsg').textContent='Copia combinada. En cada libro se ha quedado la versión más reciente.';
+});
+
+$('#csvBtn').addEventListener('click',async()=>{
+  const q=v=>{v=String(v??'');return /[";\n\r]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
+  const head=['Nº','Título','Autor','Año','Época','Estado','Nota','Terminado','Impresiones'];
+  const rows=all().map(b=>{const d=S.books[b.id]||{};return[b.r??'',b.t,b.a,b.y||'',b.e||'Añadido',ST[stOf(b.id)],d.score??'',d.finished||'',d.notes||''].map(q).join(';')});
+  const ok=await shareOrDownload('hidalgo-lecturas-'+ymd()+'.csv','\ufeff'+[head.join(';')].concat(rows).join('\r\n'),'text/csv');
+  if(ok)$('#setMsg').textContent='CSV exportado';
+});
+
+/* ---------- modo claro / oscuro ---------- */
+const SUN='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>';
+const MOON='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>';
+const root=document.documentElement,mq=matchMedia('(prefers-color-scheme: dark)');
+const isDark=()=>root.dataset.mode?root.dataset.mode==='dark':mq.matches;
+function paintMode(){
+  const d=isDark();$('#mode').innerHTML=d?SUN:MOON;
+  $('#mode').setAttribute('aria-label',d?'Cambiar a modo claro':'Cambiar a modo oscuro');
+  document.querySelectorAll('meta[name=theme-color]').forEach(m=>{if(root.dataset.mode)m.content=d?'#1B1714':'#F6F1E7'});
+}
+try{const m=localStorage.getItem('hidalgo-modo');if(m==='light'||m==='dark')root.dataset.mode=m}catch(err){}
+paintMode();
+$('#mode').addEventListener('click',()=>{const m=isDark()?'light':'dark';root.dataset.mode=m;try{localStorage.setItem('hidalgo-modo',m)}catch(err){}paintMode()});
+mq.addEventListener?.('change',paintMode);
+
+show('list');
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+}
+</script>
+</body>
+</html>
